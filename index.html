@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>今天吃什么？</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+        
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            width: 90%;
+            max-width: 500px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .options-container {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            min-height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option {
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+        
+        .option.rolling {
+            animation: roll 0.1s infinite;
+        }
+        
+        @keyframes roll {
+            0% { transform: translateY(0); opacity: 0.5; }
+            50% { transform: translateY(-20px); opacity: 1; }
+            100% { transform: translateY(0); opacity: 0.5; }
+        }
+        
+        .button-container {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+        
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+        
+        .start-btn {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+        }
+        
+        .pause-btn {
+            background: linear-gradient(45deg, #f44336, #da190b);
+            color: white;
+        }
+        
+        .pause-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(244, 67, 54, 0.4);
+        }
+        
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .option {
+                font-size: 1.5rem;
+            }
+            
+            button {
+                padding: 12px 24px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>今天吃什么？</h1>
+        <div class="options-container">
+            <div class="option" id="current-option">点击开始</div>
+        </div>
+        <div class="button-container">
+            <button class="start-btn" id="start-btn">开始</button>
+            <button class="pause-btn" id="pause-btn" disabled>暂停</button>
+        </div>
+    </div>
+    
+    <script>
+        const options = [
+            "3A饭堂",
+            "3B饭堂",
+            "快乐食间",
+            "西北饭堂",
+            "泰西",
+            "1B",
+            "小食堂",
+            "肯德基",
+            "点外卖"
+        ];
+        
+        let rollingInterval;
+        let isRolling = false;
+        
+        const currentOption = document.getElementById('current-option');
+        const startBtn = document.getElementById('start-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        
+        startBtn.addEventListener('click', startRolling);
+        pauseBtn.addEventListener('click', stopRolling);
+        
+        function startRolling() {
+            if (isRolling) return;
+            
+            isRolling = true;
+            startBtn.disabled = true;
+            pauseBtn.disabled = false;
+            currentOption.classList.add('rolling');
+            
+            rollingInterval = setInterval(() => {
+                const randomIndex = Math.floor(Math.random() * options.length);
+                currentOption.textContent = options[randomIndex];
+            }, 100);
+        }
+        
+        function stopRolling() {
+            if (!isRolling) return;
+            
+            clearInterval(rollingInterval);
+            isRolling = false;
+            startBtn.disabled = false;
+            pauseBtn.disabled = true;
+            currentOption.classList.remove('rolling');
+            
+            // 播放完成动画
+            currentOption.style.animation = 'none';
+            currentOption.offsetHeight; // 触发重排
+            currentOption.style.animation = 'roll 0.5s ease-out';
+        }
+    </script>
+</body>
+</html>
